@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,7 +19,30 @@ export const metadata: Metadata = {
     template: "%s | StudentHub",
   },
   description:
-    "A calm, modern workspace for students worldwide to organize courses, tasks, notes, and focus sessions.",
+    "A calm, modern workspace for students worldwide to organize courses, assignments, notes, focus sessions, and expenses.",
+  applicationName: "StudentHub",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "StudentHub",
+  },
+  icons: {
+    icon: [
+      { url: "/pwa-icon/192", sizes: "192x192", type: "image/png" },
+      { url: "/pwa-icon/512", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/pwa-icon/192", sizes: "192x192", type: "image/png" }],
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0f" },
+  ],
 };
 
 const themeInitScript = `
@@ -44,6 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground selection:bg-primary/15">
+        <RegisterServiceWorker />
         {children}
       </body>
     </html>
