@@ -8,7 +8,6 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Trash2,
 } from "lucide-react";
 import type { CoursePreview, FocusMode, FocusSessionWithCourse } from "@/types";
 import {
@@ -18,6 +17,7 @@ import {
 import { getCourseColor } from "@/features/courses/constants";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
 import {
   Card,
   CardContent,
@@ -158,12 +158,6 @@ export function FocusTimerView({
           `Logged ${elapsedMinutes} min ${PRESETS[mode].label.toLowerCase()} session.`
         );
       }
-    });
-  };
-
-  const handleDeleteSession = (id: string) => {
-    startTransition(async () => {
-      await deleteFocusSession(id);
     });
   };
 
@@ -401,17 +395,14 @@ export function FocusTimerView({
                         </p>
                       </div>
 
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-xs"
+                      <ConfirmDeleteDialog
+                        title="Delete focus session?"
+                        description={`Remove this ${session.duration_minutes}-minute session from your study history?`}
+                        triggerLabel="Delete focus session"
                         disabled={isPending}
-                        onClick={() => handleDeleteSession(session.id)}
-                        aria-label="Delete focus session"
-                        className="text-muted-foreground opacity-80 transition-opacity hover:text-destructive group-hover:opacity-100"
-                      >
-                        <Trash2 className="size-3.5" aria-hidden="true" />
-                      </Button>
+                        onConfirm={() => deleteFocusSession(session.id)}
+                        triggerClassName="text-muted-foreground opacity-80 transition-opacity hover:text-destructive group-hover:opacity-100"
+                      />
                     </li>
                   );
                 })}

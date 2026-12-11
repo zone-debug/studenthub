@@ -7,7 +7,6 @@ import {
   Pin,
   PinOff,
   Search,
-  Trash2,
 } from "lucide-react";
 import type { CoursePreview, NoteWithCourse } from "@/types";
 import { deleteNote, toggleNotePin } from "@/features/notes/actions";
@@ -15,6 +14,7 @@ import { NoteFormDialog } from "@/features/notes/components/note-form-dialog";
 import { getCourseColor } from "@/features/courses/constants";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
 import {
   Card,
   CardContent,
@@ -51,12 +51,6 @@ function NoteCard({
   const handleTogglePin = () => {
     startTransition(async () => {
       await toggleNotePin(note.id, !note.pinned);
-    });
-  };
-
-  const handleDelete = () => {
-    startTransition(async () => {
-      await deleteNote(note.id);
     });
   };
 
@@ -111,17 +105,13 @@ function NoteCard({
               )}
             </Button>
             <NoteFormDialog courses={courses} note={note} />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
+            <ConfirmDeleteDialog
+              title="Delete note?"
+              description={`Are you sure you want to delete "${note.title}"? This action cannot be undone.`}
+              triggerLabel={`Delete ${note.title}`}
               disabled={isPending}
-              onClick={handleDelete}
-              aria-label={`Delete ${note.title}`}
-              className="text-muted-foreground hover:text-destructive"
-            >
-              <Trash2 className="size-3.5" aria-hidden="true" />
-            </Button>
+              onConfirm={() => deleteNote(note.id)}
+            />
           </div>
         </div>
 

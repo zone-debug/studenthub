@@ -8,7 +8,6 @@ import {
   CheckSquare,
   Circle,
   Clock,
-  Trash2,
 } from "lucide-react";
 import type {
   AssignmentPriority,
@@ -23,8 +22,8 @@ import {
 import { AssignmentFormDialog } from "@/features/assignments/components/assignment-form-dialog";
 import { getCourseColor } from "@/features/courses/constants";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
 
 interface AssignmentsViewProps {
   assignments: AssignmentWithCourse[];
@@ -106,12 +105,6 @@ function AssignmentRow({
         assignment.id,
         getNextStatus(assignment.status)
       );
-    });
-  };
-
-  const handleDelete = () => {
-    startTransition(async () => {
-      await deleteAssignment(assignment.id);
     });
   };
 
@@ -200,17 +193,13 @@ function AssignmentRow({
 
         <div className="flex items-center gap-0.5 opacity-80 transition-opacity group-hover:opacity-100">
           <AssignmentFormDialog courses={courses} assignment={assignment} />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
+          <ConfirmDeleteDialog
+            title="Delete assignment?"
+            description={`Are you sure you want to delete "${assignment.title}"? This action cannot be undone.`}
+            triggerLabel={`Delete ${assignment.title}`}
             disabled={isPending}
-            onClick={handleDelete}
-            aria-label={`Delete ${assignment.title}`}
-            className="text-muted-foreground hover:text-destructive"
-          >
-            <Trash2 className="size-3.5" aria-hidden="true" />
-          </Button>
+            onConfirm={() => deleteAssignment(assignment.id)}
+          />
         </div>
       </div>
     </div>

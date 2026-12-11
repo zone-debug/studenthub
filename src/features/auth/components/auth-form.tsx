@@ -233,7 +233,17 @@ export function AuthForm({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="password">Password</Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="password">Password</Label>
+              {!isSignUp && (
+                <Link
+                  href="/forgot-password"
+                  className="text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              )}
+            </div>
             {isSignUp && (
               <p id="password-hint" className="text-xs text-muted-foreground">
                 Use at least 8 characters.

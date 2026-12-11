@@ -1,13 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
   BookOpen,
   Calendar,
   GraduationCap,
-  Trash2,
   User,
 } from "lucide-react";
 import type { Course } from "@/types";
@@ -15,7 +13,7 @@ import { deleteCourse } from "@/features/courses/actions";
 import { getCourseColor } from "@/features/courses/constants";
 import { CourseFormDialog } from "@/features/courses/components/course-form-dialog";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
 import {
   Card,
   CardContent,
@@ -28,36 +26,6 @@ interface CoursesViewProps {
   courses: Course[];
   assignmentCounts: Record<string, number>;
   schemaError?: string | null;
-}
-
-function DeleteCourseButton({ course }: { course: Course }) {
-  const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-
-  const handleDelete = () => {
-    setError(null);
-    startTransition(async () => {
-      const result = await deleteCourse(course.id);
-      if (result.error) {
-        setError(result.error);
-      }
-    });
-  };
-
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon-xs"
-      disabled={isPending}
-      onClick={handleDelete}
-      aria-label={`Delete ${course.code}`}
-      title={error ?? `Delete ${course.code}`}
-      className="text-muted-foreground hover:text-destructive"
-    >
-      <Trash2 className="size-3.5" aria-hidden="true" />
-    </Button>
-  );
 }
 
 export function CoursesView({
@@ -139,7 +107,12 @@ export function CoursesView({
                     </Badge>
                     <div className="flex items-center gap-0.5 opacity-80 transition-opacity group-hover:opacity-100">
                       <CourseFormDialog course={course} />
-                      <DeleteCourseButton course={course} />
+                      <ConfirmDeleteDialog
+                        title={`Delete ${course.code}?`}
+                        description={`This permanently removes "${course.title}". Linked assignments and notes will remain in your workspace without a course tag.`}
+                        triggerLabel={`Delete ${course.code}`}
+                        onConfirm={() => deleteCourse(course.id)}
+                      />
                     </div>
                   </div>
                   <CardTitle className="line-clamp-1 text-base font-semibold tracking-tight">
