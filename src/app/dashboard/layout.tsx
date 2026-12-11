@@ -3,6 +3,7 @@ import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { ensureUserProfile } from "@/features/auth/profile";
+import { getCurrentUser } from "@/lib/supabase/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,16 +23,12 @@ async function AuthenticatedWorkspace({ children }: { children: ReactNode }) {
 
   await io();
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
   }
 
-  await ensureUserProfile(supabase, user);
+  const supabase = await createClient();
 
   const [profileRes, coursesRes, assignmentsRes] = await Promise.all([
     supabase
@@ -52,6 +49,10 @@ async function AuthenticatedWorkspace({ children }: { children: ReactNode }) {
       .order("due_at", { ascending: true, nullsFirst: false })
       .limit(10),
   ]);
+
+  if (!profileRes.data) {
+    await ensureUserProfile(supabase, user);
+  }
 
   const displayName =
     profileRes.data?.full_name ||

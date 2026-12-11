@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import type { NoteWithCourse } from "@/types";
 import { NotesView } from "@/features/notes/components/notes-view";
+import { getCurrentUser } from "@/lib/supabase/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,14 +17,12 @@ async function NotesContent() {
     return <NotesView notes={[]} courses={[]} />;
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
   }
+
+  const supabase = await createClient();
 
   const [notesRes, coursesRes] = await Promise.all([
     supabase

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import type { AssignmentWithCourse } from "@/types";
 import { AssignmentsView } from "@/features/assignments/components/assignments-view";
+import { getCurrentUser } from "@/lib/supabase/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,14 +29,12 @@ async function AssignmentsContent({
     );
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
   }
+
+  const supabase = await createClient();
 
   const [assignmentsRes, coursesRes] = await Promise.all([
     supabase

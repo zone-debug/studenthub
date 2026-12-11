@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CoursesView } from "@/features/courses/components/courses-view";
+import { getCurrentUser } from "@/lib/supabase/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,14 +16,12 @@ async function CoursesContent() {
     return <CoursesView courses={[]} assignmentCounts={{}} />;
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
   }
+
+  const supabase = await createClient();
 
   const [coursesRes, assignmentsRes] = await Promise.all([
     supabase
