@@ -9,6 +9,13 @@ export type Json =
 export type AssignmentStatus = "todo" | "in_progress" | "done";
 export type AssignmentPriority = "low" | "medium" | "high";
 export type FocusMode = "focus" | "short_break" | "long_break";
+export type ExpenseCategory =
+  | "food"
+  | "transport"
+  | "books"
+  | "housing"
+  | "subscriptions"
+  | "other";
 
 export interface Database {
   public: {
@@ -22,6 +29,8 @@ export interface Database {
           institution: string | null;
           major: string | null;
           timezone: string;
+          monthly_budget: number | null;
+          currency: string;
           created_at: string;
           updated_at: string;
         };
@@ -33,6 +42,8 @@ export interface Database {
           institution?: string | null;
           major?: string | null;
           timezone?: string;
+          monthly_budget?: number | null;
+          currency?: string;
           created_at?: string;
           updated_at?: string;
         };
@@ -44,6 +55,8 @@ export interface Database {
           institution?: string | null;
           major?: string | null;
           timezone?: string;
+          monthly_budget?: number | null;
+          currency?: string;
           created_at?: string;
           updated_at?: string;
         };
@@ -223,6 +236,42 @@ export interface Database {
           },
         ];
       };
+      expenses: {
+        Row: {
+          id: string;
+          user_id: string;
+          title: string;
+          amount: number;
+          category: ExpenseCategory;
+          spent_on: string;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          title: string;
+          amount: number;
+          category?: ExpenseCategory;
+          spent_on?: string;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          title?: string;
+          amount?: number;
+          category?: ExpenseCategory;
+          spent_on?: string;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;
@@ -236,6 +285,7 @@ export type Course = Database["public"]["Tables"]["courses"]["Row"];
 export type Assignment = Database["public"]["Tables"]["assignments"]["Row"];
 export type Note = Database["public"]["Tables"]["notes"]["Row"];
 export type FocusSession = Database["public"]["Tables"]["focus_sessions"]["Row"];
+export type Expense = Database["public"]["Tables"]["expenses"]["Row"];
 
 export type CoursePreview = Pick<Course, "id" | "code" | "title" | "color">;
 

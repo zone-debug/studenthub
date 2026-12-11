@@ -15,6 +15,7 @@ import {
   Menu,
   Search,
   Settings,
+  Wallet,
 } from "lucide-react";
 import type { CoursePreview } from "@/types";
 import { siteConfig } from "@/config/site";
@@ -75,6 +76,12 @@ const navItems = [
     href: "/dashboard/focus",
     label: "Focus Timer",
     icon: Clock,
+    exact: false,
+  },
+  {
+    href: "/dashboard/expenses",
+    label: "Expenses",
+    icon: Wallet,
     exact: false,
   },
   {

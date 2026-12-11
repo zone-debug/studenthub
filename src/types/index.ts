@@ -6,6 +6,8 @@ export type {
   Course,
   CoursePreview,
   Database,
+  Expense,
+  ExpenseCategory,
   FocusMode,
   FocusSession,
   FocusSessionWithCourse,

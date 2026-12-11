@@ -14,6 +14,7 @@ import {
   Search,
   Settings,
   Sun,
+  Wallet,
 } from "lucide-react";
 import type { CoursePreview } from "@/types";
 import { getCourseColor } from "@/features/courses/constants";
@@ -161,6 +162,15 @@ export function CommandPalette({
         subtitle: "Pomodoro intervals & history",
         icon: Clock,
         onSelect: () => navigate("/dashboard/focus"),
+      },
+      {
+        id: "nav-expenses",
+        group: "Pages",
+        label: "Expenses",
+        subtitle: "Student budget & spending",
+        keywords: "money budget spending finance",
+        icon: Wallet,
+        onSelect: () => navigate("/dashboard/expenses"),
       },
       {
         id: "nav-settings",
