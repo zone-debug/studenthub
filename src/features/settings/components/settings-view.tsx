@@ -3,13 +3,23 @@
 import { useActionState, useEffect, useState } from "react";
 import {
   AlertCircle,
+  BellOff,
+  BellRing,
   CheckCircle2,
   Loader2,
   Monitor,
   Moon,
+  Send,
   Sun,
 } from "lucide-react";
 import type { Profile } from "@/types";
+import {
+  getNotificationsEnabled,
+  isNotificationSupported,
+  requestNotificationPermission,
+  sendBrowserNotification,
+  setNotificationsEnabled,
+} from "@/features/notifications/utils";
 import {
   updateProfile,
   type ProfileActionState,
@@ -197,6 +207,130 @@ function AppearanceCard() {
   );
 }
 
+function NotificationsCard() {
+  const [permission, setPermission] = useState<
+    NotificationPermission | "unsupported"
+  >(() =>
+    isNotificationSupported() ? Notification.permission : "unsupported"
+  );
+  const [enabled, setEnabled] = useState(
+    () =>
+      isNotificationSupported() &&
+      Notification.permission === "granted" &&
+      getNotificationsEnabled()
+  );
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const handleToggle = async () => {
+    setFeedback(null);
+    if (enabled) {
+      setNotificationsEnabled(false);
+      setEnabled(false);
+      setFeedback("Reminder notifications muted on this device.");
+      return;
+    }
+
+    const result = await requestNotificationPermission();
+    setPermission(result);
+    if (result === "granted") {
+      setEnabled(true);
+      setFeedback("Reminder notifications enabled for this device.");
+    } else if (result === "denied") {
+      setFeedback(
+        "Notifications are blocked by your browser. Allow them in site settings to enable reminders."
+      );
+    }
+  };
+
+  const handleTest = async () => {
+    setFeedback(null);
+    const sent = await sendBrowserNotification(
+      "StudentHub Test Reminder",
+      "Your deadline and Pomodoro focus alerts are working.",
+      "studenthub-test-reminder"
+    );
+    setFeedback(
+      sent
+        ? "Test notification sent."
+        : "Enable notifications first to send a test alert."
+    );
+  };
+
+  return (
+    <Card className="border-border/80 bg-card shadow-none">
+      <CardHeader>
+        <CardTitle className="text-base font-semibold">Notifications</CardTitle>
+        <CardDescription className="text-xs">
+          Receive alerts for overdue assignments, 24-hour deadlines, and
+          completed Focus Timer intervals on this device.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/80 bg-background/60 px-4 py-3">
+          <div className="space-y-0.5">
+            <p className="text-sm font-medium text-foreground">
+              Deadline &amp; Focus Timer alerts
+            </p>
+            <p
+              suppressHydrationWarning
+              className="text-xs text-muted-foreground"
+            >
+              {permission === "unsupported"
+                ? "Not supported in this browser."
+                : permission === "denied"
+                  ? "Blocked in browser site permissions."
+                  : enabled
+                    ? "Active on this device."
+                    : "Currently off."}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {enabled && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleTest}
+              >
+                <Send className="size-3.5" aria-hidden="true" />
+                Send test
+              </Button>
+            )}
+            {permission !== "unsupported" && (
+              <Button
+                type="button"
+                variant={enabled ? "outline" : "default"}
+                size="sm"
+                disabled={permission === "denied"}
+                onClick={handleToggle}
+              >
+                {enabled ? (
+                  <>
+                    <BellOff className="size-3.5" aria-hidden="true" />
+                    Disable
+                  </>
+                ) : (
+                  <>
+                    <BellRing className="size-3.5" aria-hidden="true" />
+                    Enable
+                  </>
+                )}
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {feedback && (
+          <p role="status" className="text-xs text-muted-foreground">
+            {feedback}
+          </p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 export function SettingsView({ email, profile }: SettingsViewProps) {
   const [state, formAction, isPending] = useActionState(
     updateProfile,
@@ -334,6 +468,7 @@ export function SettingsView({ email, profile }: SettingsViewProps) {
       </Card>
 
       <AppearanceCard />
+      <NotificationsCard />
     </div>
   );
 }

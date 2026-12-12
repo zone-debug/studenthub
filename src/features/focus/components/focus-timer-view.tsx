@@ -15,6 +15,7 @@ import {
   logFocusSession,
 } from "@/features/focus/actions";
 import { getCourseColor } from "@/features/courses/constants";
+import { sendBrowserNotification } from "@/features/notifications/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
@@ -94,6 +95,14 @@ export function FocusTimerView({
           const { mode: activeMode, courseId: activeCourse, label: activeLabel } =
             latestRef.current;
           const durationMinutes = PRESETS[activeMode].minutes;
+
+          void sendBrowserNotification(
+            `${PRESETS[activeMode].label} complete`,
+            activeLabel
+              ? `${activeLabel} (${durationMinutes} min logged)`
+              : `${durationMinutes} min session logged in StudentHub.`,
+            "studenthub-focus-complete"
+          );
 
           startTransition(async () => {
             const result = await logFocusSession({

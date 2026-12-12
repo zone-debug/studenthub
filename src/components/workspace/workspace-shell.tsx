@@ -21,10 +21,9 @@ import type { CoursePreview } from "@/types";
 import { siteConfig } from "@/config/site";
 import { signOut } from "@/features/auth/actions";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import {
-  CommandPalette,
-  type CommandPaletteAssignment,
-} from "@/components/workspace/command-palette";
+import { CommandPalette } from "@/components/workspace/command-palette";
+import { NotificationBell } from "@/components/workspace/notification-bell";
+import type { ReminderAssignment } from "@/features/notifications/utils";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -42,7 +41,8 @@ interface WorkspaceShellProps {
     email: string;
   };
   courses?: CoursePreview[];
-  assignments?: CommandPaletteAssignment[];
+  assignments?: ReminderAssignment[];
+  nowMs?: number;
   children: ReactNode;
 }
 
@@ -165,6 +165,7 @@ export function WorkspaceShell({
   user,
   courses = [],
   assignments = [],
+  nowMs = 0,
   children,
 }: WorkspaceShellProps) {
   const pathname = usePathname();
@@ -193,7 +194,10 @@ export function WorkspaceShell({
             </span>
             <span>{siteConfig.name}</span>
           </Link>
-          <ThemeToggle />
+          <div className="flex items-center gap-0.5">
+            <NotificationBell assignments={assignments} nowMs={nowMs} />
+            <ThemeToggle />
+          </div>
         </div>
 
         <SidebarNav
@@ -308,6 +312,7 @@ export function WorkspaceShell({
             >
               <Search className="size-4" aria-hidden="true" />
             </Button>
+            <NotificationBell assignments={assignments} nowMs={nowMs} />
             <ThemeToggle />
           </div>
         </header>

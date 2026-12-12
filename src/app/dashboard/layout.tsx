@@ -22,6 +22,8 @@ async function AuthenticatedWorkspace({ children }: { children: ReactNode }) {
   }
 
   await io();
+  // eslint-disable-next-line react-hooks/purity
+  const nowMs = Date.now();
 
   const user = await getCurrentUser();
   if (!user) {
@@ -43,11 +45,11 @@ async function AuthenticatedWorkspace({ children }: { children: ReactNode }) {
       .order("code", { ascending: true }),
     supabase
       .from("assignments")
-      .select("id, title, status")
+      .select("id, title, status, priority, due_at")
       .eq("user_id", user.id)
       .neq("status", "done")
       .order("due_at", { ascending: true, nullsFirst: false })
-      .limit(10),
+      .limit(20),
   ]);
 
   if (!profileRes.data) {
@@ -70,6 +72,7 @@ async function AuthenticatedWorkspace({ children }: { children: ReactNode }) {
       }}
       courses={coursesRes.data ?? []}
       assignments={assignmentsRes.data ?? []}
+      nowMs={nowMs}
     >
       {children}
     </WorkspaceShell>
